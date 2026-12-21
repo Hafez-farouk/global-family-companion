@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Family Companion</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1e6f5c" />
+  <style>
+    :root { --primary: #1e6f5c; --accent: #289672; --bg: #f4f7f6; --card: #ffffff; --text: #2c3e50; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 70px; line-height: 1.6; }
+    header { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; padding: 20px 15px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    header h1 { font-size: 1.5rem; margin-bottom: 5px; }
+    header p { font-size: 0.9rem; opacity: 0.9; }
+    .container { max-width: 800px; margin: 15px auto; padding: 0 15px; }
+    .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .card h2, .card h3 { color: var(--primary); margin-bottom: 10px; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: bold; }
+    .btn-accent { background: var(--accent); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
+    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #dce1e0; border-radius: 8px; font-size: 1rem; }
+    .budget-result { display: none; margin-top: 12px; padding: 12px; background: #e8f5e9; color: #1b5e20; border-radius: 8px; font-weight: bold; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; justify-content: space-around; padding: 10px 5px; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 100; }
+    nav.bottom-nav button { background: none; border: none; color: #6c7a89; font-size: 0.85rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: bold; }
+    nav.bottom-nav button.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌍 Global Family Companion</h1>
+    <p>Your Offline Guide for Family Wellness, Parenting & Smart Budgeting</p>
+  </header>
+
+  <div class="container">
+    <!-- Section 1: Daily Wisdom -->
+    <div id="wisdom" class="tab-section active"></div>
+
+    <!-- Section 2: Global Family Community (100 Articles) -->
+    <div id="family" class="tab-section"></div>
+
+    <!-- Section 3: Smart Family Tools -->
+    <div id="tools" class="tab-section">
+      <div class="card">
+        <h2>💰 Monthly Family Budget Calculator</h2>
+        <div class="form-group">
+          <label>Select Currency:</label>
+          <select id="currencySelect">
+            <option value="USD ($)">US Dollar ($)</option>
+            <option value="EUR (€)">Euro (€)</option>
+            <option value="GBP (£)">British Pound (£)</option>
+            <option value="CAD ($)">Canadian Dollar (CAD)</option>
+            <option value="AUD ($)">Australian Dollar (AUD)</option>
+            <option value="SAR">Saudi Riyal (SAR)</option>
+            <option value="AED">UAE Dirham (AED)</option>
+            <option value="EGP">Egyptian Pound (EGP)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Total Monthly Income:</label>
+          <input type="number" id="incomeInput" placeholder="e.g. 4000" />
+        </div>
+        <div class="form-group">
+          <label>Total Monthly Expenses:</label>
+          <input type="number" id="expenseInput" placeholder="e.g. 2800" />
+        </div>
+        <button class="btn" onclick="calculateBudget()">Calculate Balance</button>
+        <div class="budget-result" id="budgetOutput"></div>
+      </div>
+
+      <div class="card">
+        <h2>🛒 Smart Family Shopping List</h2>
+        <div class="form-group" style="display:flex; gap:8px;">
+          <input type="text" id="shoppingInput" placeholder="Add grocery or home item..." />
+          <button class="btn btn-accent" onclick="addShoppingItem()">Add</button>
+        </div>
+        <ul id="shoppingList" style="list-style:none; margin-top:10px;"></ul>
+      </div>
+    </div>
+
+    <!-- Section 4: About & Privacy -->
+    <div id="legal" class="tab-section">
+      <div class="card">
+        <h2>ℹ️ App Information</h2>
+        <p id="legalContent" style="margin-bottom:15px;"></p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="showLegal('about')">About Us</button>
+          <button class="btn btn-accent" onclick="showLegal('privacy')">Privacy Policy</button>
+          <button class="btn" onclick="showLegal('contact')">Contact</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('wisdom', this)">✨<span>Daily Wisdom</span></button>
+    <button onclick="switchTab('family', this)">📚<span>Family Library</span></button>
+    <button onclick="switchTab('tools', this)">🧮<span>Smart Tools</span></button>
+    <button onclick="switchTab('legal', this)">ℹ️<span>Info</span></button>
+  </nav>
+
+  <script>
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btnEl) {
+        document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+    }
+  </script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
